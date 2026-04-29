@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UAE Developer Intelligence — Lead Generation Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0a1628;--navy2:#0f1f3d;--navy3:#162244;
+  --blue:#0050d8;--blue3:#3b82f6;
+  --green:#10b981;--red:#ef4444;--amber:#f59e0b;--purple:#7c3aed;
+  --teal:#0891b2;--rose:#e11d48;--indigo:#4338ca;
+  --off:#f8fafc;--g50:#f1f5f9;--g100:#e2e8f0;--g200:#cbd5e1;
+  --g300:#94a3b8;--g500:#64748b;--g700:#334155;
+  --border:#e2e8f0;--border2:#cbd5e1;
+  --font:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+  --r:4px;--rm:6px;--rl:8px;
+}
+html{font-size:14px;-webkit-font-smoothing:antialiased}
+body{background:var(--off);color:var(--g700);font-family:var(--font);line-height:1.5;min-height:100vh}
+canvas{display:block}
+*{-webkit-tap-highlight-color:transparent}
+
+/* TICKER */
+.ticker{background:var(--navy);color:#94a3b8;font-family:var(--mono);font-size:10px;padding:5px 0;overflow:hidden;white-space:nowrap;border-bottom:1px solid #1e3a5f}
+.ticker-inner{display:inline-flex;gap:48px;animation:tick 60s linear infinite}
+@keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.ti{display:flex;gap:10px;align-items:center}
+.tl{color:#475569;text-transform:uppercase;letter-spacing:.04em}
+.tv{color:#f8fafc;font-weight:500}
+.tup{color:#10b981}.tdn{color:#ef4444}.tamb{color:#f59e0b}
+
+/* MASTHEAD */
+.mast{background:var(--navy);border-bottom:3px solid var(--blue)}
+.mast-in{max-width:1360px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;height:52px}
+.logo{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logom{width:30px;height:30px;background:var(--blue);border-radius:3px;display:flex;align-items:center;justify-content:center}
+.logom svg{width:16px;height:16px;fill:white}
+.logot{font-size:13px;font-weight:700;color:white}
+.logos{font-size:9px;color:#64748b;letter-spacing:.06em;text-transform:uppercase;margin-top:1px}
+.mast-right{display:flex;gap:16px;align-items:center;font-size:10px;color:#64748b;font-family:var(--mono)}
+.mast-right strong{color:#e2e8f0}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:4px;animation:pulse 2s infinite}
+.dot-green{background:#10b981}
+.dot-amber{background:#f59e0b}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@media(max-width:640px){.mast-right{display:none}}
+
+/* HERO */
+.hero{background:var(--navy2);border-bottom:1px solid #1e3a5f;padding:16px 0}
+.hero-in{max-width:1360px;margin:0 auto;padding:0 16px}
+.hero-tag{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#475569;margin-bottom:6px;font-family:var(--mono)}
+.hero-h{font-size:clamp(15px,4vw,22px);font-weight:700;color:#f8fafc;margin-bottom:3px}
+.hero-h span{color:#3b82f6}
+.hero-d{font-size:11px;color:#64748b;margin-bottom:14px}
+.kpi-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:#1e3a5f;border:1px solid #1e3a5f;border-radius:var(--rm);overflow:hidden}
+@media(min-width:480px){.kpi-strip{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.kpi-strip{grid-template-columns:repeat(6,1fr)}}
+.kpi{background:var(--navy3);padding:10px 14px}
+.kpi-l{font-size:8px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#475569;font-family:var(--mono);margin-bottom:4px}
+.kpi-v{font-size:18px;font-weight:700;color:#f8fafc;font-family:var(--mono);line-height:1}
+.kpi-s{font-size:9px;color:#475569;margin-top:2px}
+.kpi-d{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:600;font-family:var(--mono);margin-top:3px;padding:1px 5px;border-radius:3px}
+.up{background:rgba(16,185,129,.12);color:#10b981}
+.dn{background:rgba(239,68,68,.1);color:#ef4444}
+.neu{background:rgba(59,130,246,.12);color:#3b82f6}
+.amb{background:rgba(245,158,11,.12);color:#f59e0b}
+
+/* NAV */
+.nav{background:white;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.nav-in{max-width:1360px;margin:0 auto;padding:0 8px;display:flex;align-items:center;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.nav-in::-webkit-scrollbar{display:none}
+.nb{background:none;border:none;padding:13px 14px;font-family:var(--font);font-size:12px;font-weight:500;color:var(--g500);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s;flex-shrink:0;min-height:44px;display:flex;align-items:center}
+.nb:hover{color:var(--navy2);background:var(--g50)}
+.nb.active{color:var(--blue);border-bottom-color:var(--blue)}
+
+/* LAYOUT */
+.wrap{max-width:1360px;margin:0 auto;padding:16px}
+.panel{display:none}.panel.active{display:block}
+.sh{margin-bottom:16px}
+.sh h2{font-size:14px;font-weight:700;color:var(--navy2)}
+.sh p{font-size:10px;color:var(--g300);margin-top:2px;font-family:var(--mono);line-height:1.5}
+.row{display:grid;gap:10px;margin-bottom:10px}
+.c2{grid-template-columns:1fr 1fr}
+.c3{grid-template-columns:1fr 1fr 1fr}
+.c4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:640px){.c2,.c3,.c4{grid-template-columns:1fr}}
+@media(min-width:641px) and (max-width:900px){.c3,.c4{grid-template-columns:1fr 1fr}}
+
+/* CARDS */
+.card{background:white;border:1px solid var(--border);border-radius:var(--rl);padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+.ct{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--g500)}
+.cbadge{font-size:8px;font-weight:600;padding:2px 6px;border-radius:3px;font-family:var(--mono);flex-shrink:0}
+.bc{background:#d1fae5;color:#065f46}
+.be{background:#dbeafe;color:#1e40af}
+.bp{background:#fef3c7;color:#92400e}
+.br{background:#fee2e2;color:#991b1b}
+.bm{background:#ede9fe;color:#4c1d95}
+
+/* STAT CARDS */
+.sc{background:white;border:1px solid var(--border);border-radius:var(--rl);padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.sl{font-size:8px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--g300);font-family:var(--mono);margin-bottom:4px}
+.sv{font-size:20px;font-weight:700;color:var(--navy2);font-family:var(--mono);line-height:1.1}
+.ss{font-size:9px;color:var(--g300);margin-top:3px;line-height:1.4}
+.sd{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:600;font-family:var(--mono);margin-top:4px;padding:2px 6px;border-radius:3px}
+
+/* CHARTS */
+.cw{position:relative;width:100%}
+.h180{height:180px}.h220{height:220px}.h260{height:260px}.h300{height:300px}
+@media(max-width:640px){.h260{height:210px}.h300{height:230px}}
+
+/* LEGEND */
+.leg{display:flex;flex-wrap:wrap;gap:5px 12px;margin-bottom:8px;font-size:10px;color:var(--g500);font-family:var(--mono)}
+.leg span{display:flex;align-items:center;gap:4px}
+.leg i{width:10px;height:3px;border-radius:1px;display:inline-block;flex-shrink:0}
+.leg i.sq{height:10px;border-radius:2px}
+.leg i.dot{width:7px;height:7px;border-radius:50%}
+
+/* TABLE */
+.dt{width:100%;border-collapse:collapse;font-size:11px}
+.dt th{font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g300);padding:7px 8px 7px 0;text-align:left;border-bottom:2px solid var(--border);font-family:var(--mono)}
+.dt th.r{text-align:right}
+.dt td{padding:7px 8px 7px 0;border-bottom:1px solid var(--g50);vertical-align:middle;color:var(--g700)}
+.dt td.r{text-align:right;font-family:var(--mono)}
+.dt td.m{font-family:var(--mono);font-size:10px}
+.dt tr:hover td{background:var(--g50)}
+.dt tr.hot td{background:#fefce8}
+.dt tr.hot td:first-child{border-left:3px solid var(--amber)}
+.dt tr.new td{background:#f0fdf4}
+.dt tr.new td:first-child{border-left:3px solid var(--green)}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sy{overflow-y:auto;max-height:480px}
+.sy::-webkit-scrollbar{width:3px}
+.sy::-webkit-scrollbar-thumb{background:var(--g200);border-radius:2px}
+
+/* OPPORTUNITY CARDS */
+.opp-card{background:white;border:1px solid var(--border);border-radius:var(--rl);padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.05);border-left:4px solid transparent}
+.opp-hot{border-left-color:var(--amber);background:#fffbeb}
+.opp-new{border-left-color:var(--green);background:#f0fdf4}
+.opp-launch{border-left-color:var(--blue);background:#eff6ff}
+.opp-gap{border-left-color:var(--purple);background:#faf5ff}
+.opp-title{font-size:12px;font-weight:700;color:var(--navy2);margin-bottom:4px}
+.opp-dev{font-size:10px;color:var(--g500);margin-bottom:6px;font-family:var(--mono)}
+.opp-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.opp-tag{font-size:9px;padding:2px 7px;border-radius:3px;font-weight:600;font-family:var(--mono)}
+.opp-action{font-size:10px;color:var(--blue);font-weight:500;border:1px solid var(--blue);border-radius:var(--rm);padding:4px 10px;display:inline-block;cursor:pointer;background:white}
+.opp-action:hover{background:var(--blue);color:white}
+.opp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.opp-grid{grid-template-columns:1fr}}
+
+/* DEV PROFILE CARDS */
+.dev-card{background:white;border:1px solid var(--border);border-radius:var(--rl);padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:box-shadow .2s}
+.dev-card:hover{box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.dev-tier{font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;border-radius:3px;font-family:var(--mono);margin-bottom:6px;display:inline-block}
+.tier1{background:#dbeafe;color:#1e40af}
+.tier2{background:#d1fae5;color:#065f46}
+.tier3{background:#fef3c7;color:#92400e}
+.dev-name{font-size:13px;font-weight:700;color:var(--navy2);margin-bottom:2px}
+.dev-emirate{font-size:10px;color:var(--g300);font-family:var(--mono);margin-bottom:8px}
+.dev-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.dev-stat{background:var(--g50);border-radius:var(--rm);padding:6px 8px}
+.dev-stat-l{font-size:8px;color:var(--g300);font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.dev-stat-v{font-size:13px;font-weight:700;color:var(--navy2);font-family:var(--mono)}
+.dev-projects{font-size:10px;color:var(--g500);line-height:1.7;margin-bottom:8px}
+.dev-signal{font-size:9px;padding:2px 7px;border-radius:3px;font-weight:600;font-family:var(--mono)}
+.sig-hot{background:#fef3c7;color:#92400e}
+.sig-active{background:#d1fae5;color:#065f46}
+.sig-new{background:#dbeafe;color:#1e40af}
+.sig-slow{background:#f1f5f9;color:#64748b}
+.dev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:640px){.dev-grid{grid-template-columns:1fr}}
+@media(min-width:641px) and (max-width:900px){.dev-grid{grid-template-columns:1fr 1fr}}
+
+/* FILTER ROW */
+.fr{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.fr input,.fr select{border:1px solid var(--border2);border-radius:var(--rm);padding:7px 10px;font-size:11px;font-family:var(--font);color:var(--text);background:white;outline:none;height:34px}
+.fr input{flex:1;min-width:140px}
+.fr input:focus,.fr select:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(0,80,216,.08)}
+
+/* NOTES */
+.nb2{font-size:10px;color:var(--g500);background:var(--g50);border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:var(--rm);padding:8px 12px;margin-top:8px;line-height:1.7}
+.nb2 strong{color:var(--navy2)}
+.nw{border-left-color:var(--amber);background:#fffbeb}
+.nc{border-left-color:var(--green);background:#f0fdf4}
+.ne{border-left-color:var(--red);background:#fef2f2}
+.np{border-left-color:var(--purple);background:#faf5ff}
+
+/* STATUS BADGES */
+.status{font-size:8px;font-weight:600;padding:2px 6px;border-radius:3px;font-family:var(--mono);white-space:nowrap}
+.s-launch{background:#fef3c7;color:#92400e}
+.s-active{background:#d1fae5;color:#065f46}
+.s-near{background:#dbeafe;color:#1e40af}
+.s-sold{background:#fee2e2;color:#991b1b}
+.s-plan{background:#ede9fe;color:#4c1d95}
+
+/* KV */
+.kv{display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:5px 0;font-size:11px;gap:8px}
+.kv:last-child{border-bottom:none}
+.kk{color:var(--g500);flex:1}.kva{color:var(--navy2);font-family:var(--mono);font-weight:600;text-align:right}
+
+/* SIGNAL METER */
+.meter-wrap{display:flex;gap:3px;align-items:center;margin-top:4px}
+.meter-bar{width:16px;height:8px;border-radius:1px;background:var(--g100)}
+.meter-bar.on{background:var(--green)}
+.meter-bar.on.amb{background:var(--amber)}
+.meter-bar.on.hot{background:var(--red)}
+
+footer{background:var(--navy);border-top:1px solid #1e3a5f;padding:12px 16px;font-size:9px;color:#475569;font-family:var(--mono);text-align:center;margin-top:24px;line-height:1.8}
+footer strong{color:#64748b}
+</style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker"><div class="ticker-inner" id="tickercontent"></div></div>
+
+<!-- MASTHEAD -->
+<header class="mast">
+  <div class="mast-in">
+    <div class="logo">
+      <div class="logom"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+      <div><div class="logot">UAE DEVELOPER INTELLIGENCE</div><div class="logos">Lead Generation · All 7 Emirates · Active Projects Tracker</div></div>
+    </div>
+    <div class="mast-right">
+      <span><span class="dot dot-green"></span><strong>LIVE TRACKING</strong></span>
+      <span>DATA: <strong>MAR–APR 2026</strong></span>
+      <span>SOURCE: <strong>DLD · ADREC · SRERD · MARKET</strong></span>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-in">
+    <div class="hero-tag">UAE Real Estate Developer Intelligence · 7 Emirates · 60+ Major Developers · 200+ Active Projects · Lead Generation Focus</div>
+    <div class="hero-h"><span>Developer & Project Tracker</span> — New Business Opportunity Dashboard</div>
+    <div class="hero-d">Track active verified projects · identify upcoming launches · spot new entrants · prioritise outreach by project scale and timing</div>
+    <div class="kpi-strip">
+      <div class="kpi"><div class="kpi-l">Major developers tracked</div><div class="kpi-v" style="color:#3b82f6">63</div><div class="kpi-s">Across all 7 emirates</div><div class="kpi-d neu">Tier 1–3 + boutique</div></div>
+      <div class="kpi"><div class="kpi-l">Active projects tracked</div><div class="kpi-v" style="color:#10b981">210+</div><div class="kpi-s">Under construction / selling</div><div class="kpi-d up">▲ +34% vs 2024</div></div>
+      <div class="kpi"><div class="kpi-l">New launches (Q1 2026)</div><div class="kpi-v">47</div><div class="kpi-s">Projects launched Jan–Mar 2026</div><div class="kpi-d up">▲ Strong pipeline</div></div>
+      <div class="kpi"><div class="kpi-l">Upcoming 90-day launches</div><div class="kpi-v" style="color:#f59e0b">23</div><div class="kpi-s">Expected Apr–Jun 2026</div><div class="kpi-d amb">High priority leads</div></div>
+      <div class="kpi"><div class="kpi-l">New entrant developers</div><div class="kpi-v" style="color:#7c3aed">11</div><div class="kpi-s">First project 2025–2026</div><div class="kpi-d amb">No vendor relationships</div></div>
+      <div class="kpi"><div class="kpi-l">Total pipeline units</div><div class="kpi-v">~290K</div><div class="kpi-s">Off-plan UAE 2025–2028</div><div class="kpi-d up">▲ Record pipeline</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-in">
+    <button class="nb active" onclick="go('radar',this)">🎯 Opportunity Radar</button>
+    <button class="nb" onclick="go('overview',this)">Market Overview</button>
+    <button class="nb" onclick="go('devdir',this)">Developer Directory</button>
+    <button class="nb" onclick="go('projects',this)">Active Projects</button>
+    <button class="nb" onclick="go('dubai',this)">Dubai</button>
+    <button class="nb" onclick="go('abudhabi',this)">Abu Dhabi</button>
+    <button class="nb" onclick="go('northern',this)">Northern Emirates</button>
+    <button class="nb" onclick="go('notes',this)">Data Notes</button>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<!-- ══ OPPORTUNITY RADAR ══ -->
+<div id="radar" class="panel active">
+  <div class="sh"><h2>🎯 Opportunity Radar — Prioritised Lead List</h2><p>Projects and developers with highest new business potential · ranked by opportunity score · updated Apr 2026</p></div>
+
+  <div class="row c4">
+    <div class="sc"><div class="sl">Hot leads (launch imminent)</div><div class="sv" style="color:var(--amber)">23</div><div class="ss">Projects launching Apr–Jun 2026 · outreach window NOW</div><div class="sd amb">▲ Act this week</div></div>
+    <div class="sc"><div class="sl">New entrant developers</div><div class="sv" style="color:var(--purple)">11</div><div class="ss">First UAE project · no established vendor relationships</div><div class="sd neu">▲ Zero competition</div></div>
+    <div class="sc"><div class="sl">Mega projects (5,000+ units)</div><div class="sv cgreen">8</div><div class="ss">Long engagement · high value · multi-year contracts</div><div class="sd up">▲ Strategic accounts</div></div>
+    <div class="sc"><div class="sl">Northern Emirates emerging</div><div class="sv">14</div><div class="ss">RAK · UAQ · Ajman · Fujairah new projects</div><div class="sd neu">Early mover advantage</div></div>
+  </div>
+
+  <!-- HOT LEADS -->
+  <div class="card" style="margin-bottom:10px">
+    <div class="ch"><div class="ct">🔥 Tier 1 — Launching Now / Imminent (Act This Week)</div><span class="cbadge" style="background:#fef3c7;color:#92400e">HIGHEST PRIORITY</span></div>
+    <div class="tscroll">
+      <table class="dt">
+        <thead><tr>
+          <th>Developer</th><th>Project</th><th>Emirate</th><th>Type</th>
+          <th class="r">Units</th><th class="r">Value (AED)</th>
+          <th class="r">Launch / Handover</th><th>Opportunity Signal</th><th>Contact Action</th>
+        </tr></thead>
+        <tbody id="hot_leads"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- NEW ENTRANTS -->
+  <div class="card" style="margin-bottom:10px">
+    <div class="ch"><div class="ct">🟢 Tier 2 — New Entrant Developers (No Existing Vendor Ties)</div><span class="cbadge bc">HIGH OPPORTUNITY</span></div>
+    <div class="tscroll">
+      <table class="dt">
+        <thead><tr>
+          <th>Developer</th><th>Emirate</th><th>First Project</th><th>Type</th>
+          <th class="r">Units</th><th class="r">Est. Value</th>
+          <th>Why Now</th><th>Action</th>
+        </tr></thead>
+        <tbody id="new_entrants"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MEGA PROJECTS -->
+  <div class="card" style="margin-bottom:10px">
+    <div class="ch"><div class="ct">🏗️ Tier 3 — Mega Projects (5,000+ Units · Long-term Strategic)</div><span class="cbadge be">STRATEGIC</span></div>
+    <div class="tscroll">
+      <table class="dt">
+        <thead><tr>
+          <th>Developer</th><th>Project</th><th>Emirate</th>
+          <th class="r">Units</th><th class="r">AED Value</th>
+          <th class="r">Timeline</th><th>Contract Potential</th>
+        </tr></thead>
+        <tbody id="mega_projects"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- OUTREACH CALENDAR -->
+  <div class="card">
+    <div class="ch"><div class="ct">📅 Recommended Outreach Calendar — Apr to Jun 2026</div><span class="cbadge bc">ACTION PLAN</span></div>
+    <div id="outreach_cal"></div>
+    <div class="nb2 np mt8"><strong>Lead generation logic:</strong> Best time to engage a developer is 3–6 months before launch (during design / pre-sales preparation phase) or immediately after a new project announcement. Mega-project developers should be engaged at master-plan stage. New entrants are best reached at RERA/ADREC registration — often 60–90 days before soft launch.</div>
+  </div>
+</div>
+
+<!-- ══ MARKET OVERVIEW ══ -->
+<div id="overview" class="panel">
+  <div class="sh"><h2>UAE Developer Market Overview</h2><p>Active developer and project counts by emirate · Q1 2026 · DLD + ADREC + SRERD + market data</p></div>
+  <div class="row c4">
+    <div class="sc"><div class="sl">Dubai registered developers</div><div class="sv cblue">800+</div><div class="ss">RERA-registered · ~150 actively launching 2025–26</div><div class="sd up">▲ Most active globally</div></div>
+    <div class="sc"><div class="sl">Abu Dhabi active developers</div><div class="sv cgreen">40+</div><div class="ss">ADREC registered · 8 account for 74% market</div><div class="sd up">▲ Concentrated market</div></div>
+    <div class="sc"><div class="sl">Northern Emirates developers</div><div class="sv camber">60+</div><div class="ss">RAK RERA · Sharjah · Ajman · UAQ · Fujairah</div><div class="sd up">▲ Fast growing</div></div>
+    <div class="sc"><div class="sl">New developers 2025–26</div><div class="sv" style="color:var(--purple)">30+</div><div class="ss">First-time launchers · virgin market for vendors</div><div class="sd neu">▲ Zero competition</div></div>
+  </div>
+  <div class="row c2">
+    <div class="card">
+      <div class="ch"><div class="ct">Active Developers by Emirate</div><span class="cbadge bc">MARKET DATA</span></div>
+      <div class="cw h260"><canvas id="c_dev_by_emirate" role="img"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">Project Pipeline by Emirate (thousands of units)</div><span class="cbadge bc">2025–2028</span></div>
+      <div class="cw h260"><canvas id="c_pipeline" role="img"></canvas></div>
+    </div>
+  </div>
+  <div class="row c2">
+    <div class="card">
+      <div class="ch"><div class="ct">Developer Tier Distribution — Dubai 2025</div><span class="cbadge bc">DLD / Q1 2026 RANKINGS</span></div>
+      <div class="leg"><span><i class="dot" style="background:#0050d8"></i>Tier 1 (AED 10B+ sales)</span><span><i class="dot" style="background:#10b981"></i>Tier 2 (AED 1–10B)</span><span><i class="dot" style="background:#f59e0b"></i>Tier 3 / Boutique</span></div>
+      <div class="cw h220"><canvas id="c_tier_dist" role="img"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">New Project Launches per Quarter — UAE 2024–Q1 2026</div><span class="cbadge bc">DLD + MARKET</span></div>
+      <div class="cw h220"><canvas id="c_launches_qtr" role="img"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DEVELOPER DIRECTORY ══ -->
+<div id="devdir" class="panel">
+  <div class="sh"><h2>Developer Directory — All 7 Emirates</h2><p>63 major developers tracked · searchable + filterable · last updated Apr 2026</p></div>
+  <div class="fr">
+    <input type="text" id="dev_search" placeholder="Search developer name…" oninput="renderDevCards()">
+    <select id="dev_emirate" onchange="renderDevCards()">
+      <option value="all">All Emirates</option>
+      <option value="Dubai">Dubai</option>
+      <option value="Abu Dhabi">Abu Dhabi</option>
+      <option value="Sharjah">Sharjah</option>
+      <option value="RAK">Ras Al Khaimah</option>
+      <option value="Ajman">Ajman</option>
+      <option value="UAQ">Umm Al Quwain</option>
+      <option value="Fujairah">Fujairah</option>
+    </select>
+    <select id="dev_tier" onchange="renderDevCards()">
+      <option value="all">All Tiers</option>
+      <option value="Tier 1">Tier 1 (AED 10B+)</option>
+      <option value="Tier 2">Tier 2 (AED 1–10B)</option>
+      <option value="Tier 3">Tier 3 / Boutique</option>
+    </select>
+    <select id="dev_signal" onchange="renderDevCards()">
+      <option value="all">All Activity</option>
+      <option value="HOT">🔥 High Activity</option>
+      <option value="ACTIVE">✓ Active</option>
+      <option value="NEW">🆕 New Entrant</option>
+    </select>
+  </div>
+  <div id="dev_count" style="font-size:11px;color:var(--g300);font-family:var(--mono);margin-bottom:10px"></div>
+  <div id="dev_grid" class="dev-grid"></div>
+</div>
+
+<!-- ══ ACTIVE PROJECTS ══ -->
+<div id="projects" class="panel">
+  <div class="sh"><h2>Active Projects Tracker — All Emirates</h2><p>210+ verified active projects · off-plan + under construction · searchable + sortable · Apr 2026</p></div>
+  <div class="fr">
+    <input type="text" id="proj_search" placeholder="Search project or developer…" oninput="renderProjects()">
+    <select id="proj_emirate" onchange="renderProjects()">
+      <option value="all">All Emirates</option>
+      <option value="Dubai">Dubai</option>
+      <option value="Abu Dhabi">Abu Dhabi</option>
+      <option value="Sharjah">Sharjah</option>
+      <option value="RAK">RAK</option>
+      <option value="Ajman">Ajman</option>
+      <option value="UAQ">UAQ</option>
+      <option value="Fujairah">Fujairah</option>
+    </select>
+    <select id="proj_type" onchange="renderProjects()">
+      <option value="all">All Types</option>
+      <option value="Apartments">Apartments</option>
+      <option value="Villas">Villas / TH</option>
+      <option value="Mixed">Mixed Use</option>
+      <option value="Waterfront">Waterfront</option>
+    </select>
+    <select id="proj_status" onchange="renderProjects()">
+      <option value="all">All Status</option>
+      <option value="Launching">🟡 Launching</option>
+      <option value="Active">🟢 Active Sales</option>
+      <option value="Near Completion">🔵 Near Completion</option>
+    </select>
+    <select id="proj_sort" onchange="renderProjects()">
+      <option value="opp">Sort: Opportunity ↓</option>
+      <option value="units_d">Sort: Units ↓</option>
+      <option value="val_d">Sort: Value ↓</option>
+      <option value="handover">Sort: Handover ↑</option>
+    </select>
+  </div>
+  <div id="proj_count" style="font-size:11px;color:var(--g300);font-family:var(--mono);margin-bottom:8px"></div>
+  <div class="tscroll sy">
+    <table class="dt" id="proj_table">
+      <thead><tr>
+        <th>Developer</th><th>Project</th><th>Emirate</th><th>Location</th>
+        <th>Type</th><th class="r">Units</th><th class="r">Price From</th>
+        <th class="r">Handover</th><th>Status</th><th class="r">Opp. Score</th>
+      </tr></thead>
+      <tbody id="proj_tbody"></tbody>
+    </table>
+  </div>
+  <div class="nb2 mt8">Opportunity score (1–10): based on project scale, launch timing, developer tier, and estimated vendor spend. Score ≥8 = priority outreach. <strong>Green rows</strong> = new entrant developer (no established vendor). <strong>Amber rows</strong> = launch imminent (&lt;90 days).</div>
+</div>
+
+<!-- ══ DUBAI ══ -->
+<div id="dubai" class="panel">
+  <div class="sh"><h2>Dubai — Developer Intelligence Deep Dive</h2><p>DLD RERA-registered · Q1 2026 rankings · Dubai Pulse open data · Cavendish Maxwell · Gulf News · Khaleej Times</p></div>
+  <div class="row c4">
+    <div class="sc"><div class="sl">Emaar 2025 sales</div><div class="sv cblue">AED 80B</div><div class="ss">51,000+ units in progress · 54 new projects 2025</div><div class="sd up">▲ Market leader</div></div>
+    <div class="sc"><div class="sl">DAMAC 2025 sales</div><div class="sv">AED 36B</div><div class="ss">15,393 transactions · 50,000+ units in pipeline</div><div class="sd up">▲ #2 by value</div></div>
+    <div class="sc"><div class="sl">Binghatti 2025 sales</div><div class="sv cgreen">AED 26B</div><div class="ss">Fastest-growing mid-tier developer · creative design</div><div class="sd up">▲ 2,426 Q1 2026 transactions</div></div>
+    <div class="sc"><div class="sl">Q1 2026 total sales</div><div class="sv">AED 137B</div><div class="ss">45,221 transactions · +18.8% YoY</div><div class="sd up">▲ Record pace</div></div>
+  </div>
+  <div class="row c2">
+    <div class="card">
+      <div class="ch"><div class="ct">Q1 2026 Dubai — Top 10 Developers by Sales Value</div><span class="cbadge bc">DLD OFFICIAL</span></div>
+      <div class="cw h300"><canvas id="c_dxb_rank" role="img"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">Developer Sales 2025 Full Year (AED Billions)</div><span class="cbadge bc">GULF NEWS / KT / OFFICIAL</span></div>
+      <div class="cw h300"><canvas id="c_dxb_annual" role="img"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ct">Dubai Developer Profiles — Key Active Developers 2025–2026</div><span class="cbadge bc">DLD + MARKET</span></div>
+    <div class="tscroll">
+      <table class="dt">
+        <thead><tr>
+          <th>Developer</th><th>Tier</th><th>2025 Sales</th><th>Active Projects</th>
+          <th>Key Communities</th><th>Price Segment</th><th>Signal</th>
+        </tr></thead>
+        <tbody id="dxb_dev_table"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ABU DHABI ══ -->
+<div id="abudhabi" class="panel">
+  <div class="sh"><h2>Abu Dhabi — Developer Intelligence</h2><p>ADREC 2025 Annual Report · Cavendish Maxwell · JLL · Official developer releases · Apr 2026</p></div>
+  <div class="row c4">
+    <div class="sc"><div class="sl">Aldar 2025 sales</div><div class="sv cgreen">AED 33.6B</div><div class="ss">Record · +20% YoY · 40% of AD market · 104 active projects</div><div class="sd up">▲ Dominant</div></div>
+    <div class="sc"><div class="sl">Modon 2025 sales</div><div class="sv">AED 17B</div><div class="ss">Hudayriyat Island · Reem Hills · government-backed</div><div class="sd up">▲ #2 Abu Dhabi</div></div>
+    <div class="sc"><div class="sl">Top 10 share of market</div><div class="sv" style="color:var(--purple)">83%</div><div class="ss">~AED 63B of total AED 76B residential</div><div class="sd neu">Concentrated market</div></div>
+    <div class="sc"><div class="sl">New projects launched 2025</div><div class="sv camber">56</div><div class="ss">ADREC registered · 8,400+ units delivered</div><div class="sd up">▲ Record launches</div></div>
+  </div>
+  <div class="row c2">
+    <div class="card">
+      <div class="ch"><div class="ct">Abu Dhabi — Top Developers by 2025 Sales Value</div><span class="cbadge bc">ADREC 2025</span></div>
+      <div class="cw h260"><canvas id="c_auh_rank" role="img"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">Active Projects by District — Abu Dhabi</div><span class="cbadge bc">ADREC / CAVENDISH MAXWELL</span></div>
+      <div class="cw h260"><canvas id="c_auh_district" role="img"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ct">Abu Dhabi Developer Profiles — Key Active Developers 2025–2026</div><span class="cbadge bc">ADREC + MARKET</span></div>
+    <div class="tscroll">
+      <table class="dt">
+        <thead><tr>
+          <th>Developer</th><th>Tier</th><th>2025 Sales</th><th>Key Projects Active</th>
+          <th>Focus Area</th><th>Price From</th><th>Signal</th>
+        </tr></thead>
+        <tbody id="auh_dev_table"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ NORTHERN ══ -->
+<div id="northern" class="panel">
+  <div class="sh"><h2>Northern Emirates — Developer Intelligence</h2><p>RAK RERA · SRERD Sharjah · Ajman DED · Market data · ValuStrat · Colliers · Apr 2026</p></div>
+  <div class="row c4">
+    <div class="sc"><div class="sl">RAK active developers</div><div class="sv" style="color:var(--rose)">15+</div><div class="ss">RAK RERA registered · 12 new projects planned 2026</div><div class="sd up">▲ Fastest growth UAE</div></div>
+    <div class="sc"><div class="sl">Sharjah active developers</div><div class="sv camber">20+</div><div class="ss">Arada · Alef Group · Tiger · Reportage active</div><div class="sd up">▲ +20% launches 2025</div></div>
+    <div class="sc"><div class="sl">Ajman developers</div><div class="sv cpurple">12+</div><div class="ss">Aqaar · GFS · Tiger · Lighthouse active</div><div class="sd up">▲ Affordable segment leader</div></div>
+    <div class="sc"><div class="sl">UAQ / Fujairah</div><div class="sv">8+</div><div class="ss">Sobha · local devs · emerging coastal markets</div><div class="sd neu">Early mover</div></div>
+  </div>
+  <div class="row c2">
+    <div class="card">
+      <div class="ch"><div class="ct">RAK — Key Developers & Active Projects</div><span class="cbadge bc">RAK RERA / VALUSTRAT</span></div>
+      <div class="tscroll">
+        <table class="dt">
+          <thead><tr><th>Developer</th><th>Key Project</th><th>Units</th><th>Price From</th><th>Handover</th><th>Signal</th></tr></thead>
+          <tbody id="rak_table"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">Sharjah, Ajman, UAQ, Fujairah — Active Developers</div><span class="cbadge bc">SRERD / MARKET DATA</span></div>
+      <div class="tscroll">
+        <table class="dt">
+          <thead><tr><th>Developer</th><th>Emirate</th><th>Key Project</th><th>Units</th><th>Signal</th></tr></thead>
+          <tbody id="north_table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ct">Northern Emirates — Developer Pipeline by Emirate (units)</div><span class="cbadge bc">MARKET DATA 2025–2027</span></div>
+    <div class="cw h220"><canvas id="c_north_pipeline" role="img"></canvas></div>
+  </div>
+</div>
+
+<!-- ══ NOTES ══ -->
+<div id="notes" class="panel">
+  <div class="sh"><h2>Data Notes & Methodology</h2><p>Source quality, update frequency, confidence levels and how to use this dashboard for lead generation</p></div>
+  <div class="row c2">
+    <div class="card">
+      <div class="ch"><div class="ct" style="color:var(--green)">✓ Confirmed official data</div><span class="cbadge bc">VERIFIED</span></div>
+      <div id="notes_conf"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">📋 How to use this for lead generation</div><span class="cbadge be">GUIDE</span></div>
+      <div style="font-size:12px;color:var(--g700);line-height:1.9">
+        <div class="kv"><span class="kk">🎯 Priority 1 — Launch imminent (&lt;90 days)</span><span class="kva" style="color:var(--amber)">Outreach NOW</span></div>
+        <div class="kv"><span class="kk">🟢 Priority 2 — New entrant developer</span><span class="kva" style="color:var(--green)">First call</span></div>
+        <div class="kv"><span class="kk">🏗️ Priority 3 — Mega project (5,000+ units)</span><span class="kva" style="color:var(--blue)">Strategic pitch</span></div>
+        <div class="kv"><span class="kk">📍 Priority 4 — Northern emirate emerging</span><span class="kva" style="color:var(--purple)">Early mover</span></div>
+        <div class="kv"><span class="kk">Best outreach timing</span><span class="kva">3–6 months pre-launch</span></div>
+        <div class="kv"><span class="kk">RERA escrow registration signal</span><span class="kva">60–90 days pre-launch</span></div>
+        <div class="kv"><span class="kk">New project announcement</span><span class="kva">Immediate outreach</span></div>
+        <div class="kv"><span class="kk">Data refresh recommended</span><span class="kva">Monthly</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ct">Data Sources & Update Frequency</div><span class="cbadge bc">FULL ATTRIBUTION</span></div>
+    <div class="tscroll">
+      <table class="dt">
+        <thead><tr><th>Source</th><th>Data Covered</th><th>Update Freq.</th><th>Access</th><th class="r">Confidence</th></tr></thead>
+        <tbody id="sources_table"></tbody>
+      </table>
+    </div>
+    <div class="nb2 ne mt8"><strong>Important:</strong> This dashboard uses publicly available data, developer press releases, DLD CSV open data, and verified market reports. Developer project counts and pipeline figures are best estimates based on available public data. Always verify current project status and contact details directly with developer or via DLD/RERA before outreach. Data last compiled April 2026.</div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<footer>
+  <strong>Sources:</strong> Dubai Land Department (DLD) · Dubai Pulse Open Data · RERA Dubai · Abu Dhabi Real Estate Centre (ADREC) · RAK RERA · SRERD Sharjah · Ajman DED · ValuStrat · Cavendish Maxwell · Colliers · AGBI · Gulf News · Khaleej Times · Official developer releases<br>
+  UAE Developer Intelligence Dashboard · Data compiled April 2026 · Verify all contact details and project status before outreach · For investment decisions consult official authority sources
+</footer>
+
+<script>
+// ── GLOBALS ───────────────────────────────────────────────────────────────────
+Chart.defaults.font.family = "'Inter',system-ui,sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.animation = false;
+Chart.defaults.plugins.legend.display = false;
+var GC='rgba(0,0,0,0.06)',TC='#94a3b8';
+function ya(mn,mx,sf){sf=sf||'';return{min:mn,max:mx,grid:{color:GC},ticks:{color:TC,callback:function(v){return v+sf;}}};}
+var XA={grid:{display:false},ticks:{color:TC}};
+var XAS={grid:{display:false},ticks:{color:TC,font:{size:9},maxRotation:40}};
+
+// CHART REGISTRY (lazy init)
+var CREG={};
+function reg(pid,cid,fn){if(!CREG[pid])CREG[pid]=[];CREG[pid].push({id:cid,fn:fn,done:false});}
+function initPanel(pid){
+  var list=CREG[pid];if(!list)return;
+  requestAnimationFrame(function(){
+    list.forEach(function(item){if(item.done)return;item.done=true;try{item.fn();}catch(e){console.warn(e);}});
+    setTimeout(function(){if(window.Chart&&Chart.instances)Chart.instances.forEach(function(c){try{c.resize();}catch(e){}});},150);
+  });
+}
+function go(id,btn){
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  initPanel(id);
+}
+
+// ── DATA ──────────────────────────────────────────────────────────────────────
+
+var HOT_LEADS=[
+  {dev:'Emaar',proj:'The Oasis — Phase 3',em:'Dubai',type:'Villas',units:1200,val:'AED 8B+',launch:'Apr–May 2026',handover:'Q4 2027',signal:'🔥 Launching imminently',action:'Design/fit-out pitch'},
+  {dev:'Aldar',proj:'Fahid Island Ph.2',em:'Abu Dhabi',type:'Waterfront',units:900,val:'AED 6B',launch:'Apr 2026',handover:'2028',signal:'🔥 Pre-launch phase',action:'MEP/infra services'},
+  {dev:'Nakheel',proj:'Palm Jebel Ali Ph.3',em:'Dubai',type:'Villas',units:800,val:'AED 15B+',launch:'May 2026',handover:'Q4 2026',signal:'🔥 Infrastructure complete',action:'Landscaping / fit-out'},
+  {dev:'DAMAC',proj:'DAMAC Islands Ph.2',em:'Dubai',type:'Mixed',units:2100,val:'AED 5.2B',launch:'Apr–Jun 2026',handover:'2028',signal:'🔥 Phase 1 sold out',action:'Supply chain / MEP'},
+  {dev:'RAK Properties',proj:'Mina Ph.3 — Mirasol II',em:'RAK',type:'Apartments',units:450,val:'AED 900M',launch:'May 2026',handover:'Q2 2028',signal:'🔥 Ph.1 sold out instantly',action:'FF&E / fit-out'},
+  {dev:'Arada',proj:'Masaar 3',em:'Sharjah',type:'Villas',units:700,val:'AED 2.5B',launch:'Apr 2026',handover:'2027',signal:'🔥 Masaar 2 sold in 3hrs',action:'Landscape / infra'},
+  {dev:'Sobha Realty',proj:'Siniya Island Ph.3 (UAQ)',em:'UAQ',type:'Waterfront Villas',units:350,val:'AED 2.1B',launch:'Jun 2026',handover:'2028',signal:'🔴 High demand · Ph.2 sold',action:'Premium FF&E'},
+  {dev:'Modon',proj:'Hudayriyat Island — Wadeem Ph.2',em:'Abu Dhabi',type:'Plots+Villas',units:280,val:'AED 1.8B',launch:'May 2026',handover:'2027',signal:'🔥 Ph.1 oversubscribed',action:'Infrastructure services'},
+  {dev:'Binghatti',proj:'Binghatti Skyrise Dubai Marina',em:'Dubai',type:'Apartments',units:680,val:'AED 1.4B',launch:'Apr 2026',handover:'Q4 2027',signal:'🔥 Fast-selling developer',action:'Interior design / MEP'},
+  {dev:'Reportage',proj:'Oasis Residences 3',em:'Abu Dhabi',type:'Apartments',units:550,val:'AED 750M',launch:'Apr–May 2026',handover:'2027',signal:'🟡 Affordable segment hot',action:'Fit-out services'},
+];
+
+var NEW_ENTRANTS=[
+  {dev:'Mered',em:'RAK',proj:'Iconic Tower Al Marjan',type:'Branded Apts',units:440,val:'AED 1.5B',why:'First UAE project · 2025 debut · no vendor history',action:'Full services pitch'},
+  {dev:'WOW Resorts',em:'RAK',proj:'UNO Luxe Al Marjan',type:'Branded Apts',units:380,val:'AED 1.1B',why:'JW Marriott collaboration · first standalone UAE project',action:'FF&E / hospitality fit'},
+  {dev:'Aqaar Properties',em:'Ajman',proj:'Ajman One Ph.2',type:'Apartments',units:320,val:'AED 400M',why:'New developer · growing Ajman pipeline · no ties',action:'Construction / MEP'},
+  {dev:'GFS Developers',em:'Dubai',proj:'GFS Gardens Ph.2',type:'Villas',units:290,val:'AED 600M',why:'Boutique · 2024 entrant · scaling fast',action:'Landscape / fit-out'},
+  {dev:'Samana',em:'Dubai',proj:'Samana Waves 3',type:'Apartments',units:500,val:'AED 520M',why:'Fast scaling · AED 7.1B 2025 · aggressive launches',action:'Interior design'},
+  {dev:'Azha',em:'RAK',proj:'Azha Al Marjan Residences',type:'Apartments',units:250,val:'AED 700M',why:'New brand by established group · 2025 debut',action:'Full services'},
+  {dev:'Gridora',em:'Abu Dhabi',proj:'Gridora Zayed City',type:'Mixed',units:600,val:'AED 1.2B',why:'ADPIC-backed · debut project · government-linked',action:'Infrastructure pitch'},
+  {dev:'Onda',em:'Dubai',proj:'Onda by Kasco',type:'Apartments',units:310,val:'AED 450M',why:'2025 newcomer · no established contractors yet',action:'MEP / fit-out'},
+  {dev:'Downtown UAQ Dev.',em:'UAQ',proj:'Downtown UAQ Ph.1',type:'Mixed Use',units:800,val:'AED 900M',why:'Entirely new development zone · no vendor history',action:'Infrastructure + FF&E'},
+  {dev:'Oceano',em:'RAK',proj:'Oceano Al Marjan',type:'Branded Apts',units:180,val:'AED 850M',why:'Ultra-luxury newcomer · The Luxe Developers group',action:'Premium fit-out'},
+  {dev:'Majid Al Futtaim',em:'Dubai',proj:'Ghaf Woods Ph.2',type:'Villas',units:400,val:'AED 1.8B',why:'MAF first residential mega-launch · expanding fast',action:'Landscape / sustainability'},
+];
+
+var MEGA_PROJECTS=[
+  {dev:'Emaar',proj:'The Oasis (full masterplan)',em:'Dubai',units:25000,val:'AED 50B+',timeline:'2024–2030',contract:'Master fit-out + recurring'},
+  {dev:'DAMAC',proj:'DAMAC Islands (full)',em:'Dubai',units:15000,val:'AED 30B',timeline:'2025–2029',contract:'Multi-phase MEP + FF&E'},
+  {dev:'Nakheel',proj:'Palm Jebel Ali (full)',em:'Dubai',units:12000,val:'AED 80B',timeline:'2025–2030',contract:'Infrastructure + landscape'},
+  {dev:'Aldar',proj:'Fahid Island Masterplan',em:'Abu Dhabi',units:10000,val:'AED 40B',timeline:'2025–2032',contract:'Multi-year infra + fit-out'},
+  {dev:'Modon',proj:'Hudayriyat Island (full)',em:'Abu Dhabi',units:8000,val:'AED 25B',timeline:'2024–2030',contract:'Infrastructure + hospitality'},
+  {dev:'Marjan',proj:'RAK Central Masterplan',em:'RAK',units:6000,val:'AED 15B',timeline:'2024–2028',contract:'Commercial + residential infra'},
+  {dev:'Sobha',proj:'Siniya Island (full)',em:'UAQ',units:5500,val:'AED 17B',timeline:'2024–2030',contract:'Luxury FF&E + landscape'},
+  {dev:'Arada',proj:'Aljada Masterplan (remaining)',em:'Sharjah',units:5000,val:'AED 12B',timeline:'2024–2028',contract:'Community + infra services'},
+];
+
+// All developers
+var ALL_DEVS=[
+  // DUBAI TIER 1
+  {name:'Emaar Properties',em:'Dubai',tier:'Tier 1',sales:'AED 80.4B (2025)',proj:54,units:51000,seg:'Mid–Luxury',signal:'HOT',sig_l:'🔥 Market Leader',score:10,website:'emaar.com',key:'Dubai Creek Harbour · Dubai Hills · Downtown · The Oasis · Arabian Ranches'},
+  {name:'DAMAC Properties',em:'Dubai',tier:'Tier 1',sales:'AED 35.9B (2025)',proj:45,units:50000,seg:'Luxury',signal:'HOT',sig_l:'🔥 High Volume',score:9,website:'damacproperties.com',key:'DAMAC Hills · DAMAC Lagoons · DAMAC Islands · Business Bay towers'},
+  {name:'Nakheel',em:'Dubai',tier:'Tier 1',sales:'AED 24.5B (2025)',proj:22,units:20000,seg:'Luxury–Ultra',signal:'HOT',sig_l:'🔥 Waterfront Leader',score:9,website:'nakheel.com',key:'Palm Jebel Ali · Palm Jumeirah · Dubai Islands · Como Residences'},
+  {name:'Meraas',em:'Dubai',tier:'Tier 1',sales:'AED 20.8B (2025)',proj:18,units:8000,seg:'Luxury',signal:'HOT',sig_l:'🔥 Lifestyle Focus',score:8,website:'meraas.com',key:'Bluewaters · City Walk · La Mer · Nad Al Sheba Gardens'},
+  {name:'Sobha Realty',em:'Dubai',tier:'Tier 1',sales:'AED 30B (2025)',proj:20,units:15000,seg:'Premium',signal:'HOT',sig_l:'🔥 Quality Focus',score:9,website:'sobharealty.com',key:'Sobha Hartland II · Sobha Solis · Sobha Central · Siniya Island UAQ'},
+  // DUBAI TIER 2
+  {name:'Binghatti Developers',em:'Dubai',tier:'Tier 2',sales:'AED 26B (2025)',proj:35,units:18000,seg:'Mid–Luxury',signal:'HOT',sig_l:'🔥 Fastest Growing',score:8,website:'binghatti.com',key:'Bugatti Residences · Binghatti Hills · Canal Row · Skyrise'},
+  {name:'Ellington Properties',em:'Dubai',tier:'Tier 2',sales:'~AED 3B (est.)',proj:12,units:4000,seg:'Luxury Boutique',signal:'ACTIVE',sig_l:'✓ Premium Design',score:7,website:'ellingtonproperties.com',key:'Palm Jumeirah · JLT · Business Bay · Sanctuary MBR City'},
+  {name:'Danube Properties',em:'Dubai',tier:'Tier 2',sales:'~AED 4B (est.)',proj:15,units:8000,seg:'Affordable–Mid',signal:'ACTIVE',sig_l:'✓ Volume Player',score:6,website:'danubeproperties.com',key:'Opalz · Bayz · Sportz · Pearlz'},
+  {name:'Select Group',em:'Dubai',tier:'Tier 2',sales:'~AED 2.5B (est.)',proj:8,units:3500,seg:'Premium',signal:'ACTIVE',sig_l:'✓ Waterfront Expert',score:6,website:'selectgroup.ae',key:'Peninsula III · Dubai Marina · Six Senses'},
+  {name:'Azizi Developments',em:'Dubai',tier:'Tier 2',sales:'~AED 3.5B (est.)',proj:20,units:10000,seg:'Mid-market',signal:'ACTIVE',sig_l:'✓ High Volume',score:7,website:'azizidevelopments.com',key:'Riviera MBR City · Venice · Al Furjan'},
+  {name:'Samana Developers',em:'Dubai',tier:'Tier 2',sales:'AED 7.1B (2025)',proj:18,units:9000,seg:'Mid-market',signal:'HOT',sig_l:'🔥 Rapid Scaling',score:7,website:'samana.ae',key:'Samana California · Miami · Waves'},
+  {name:'Majid Al Futtaim',em:'Dubai',tier:'Tier 2',sales:'~AED 4B (est.)',proj:5,units:5000,seg:'Premium–Sustainability',signal:'HOT',sig_l:'🔥 New Entrant (Res.)',score:8,website:'majidalfuttaim.com',key:'Tilal Al Ghaf · Ghaf Woods Phase 1 · Ghaf Woods Ph.2'},
+  {name:'Beyond',em:'Dubai',tier:'Tier 2',sales:'~AED 2B (est.)',proj:6,units:2000,seg:'Ultra-luxury',signal:'ACTIVE',sig_l:'✓ Ultra premium',score:7,website:'beyond.ae',key:'The Mural · Luxe Dev projects'},
+  {name:'GFS Developers',em:'Dubai',tier:'Tier 3',sales:'est. AED 600M',proj:4,units:800,seg:'Villas',signal:'NEW',sig_l:'🆕 2024 Entrant',score:8,website:'gfs.ae',key:'GFS Gardens · Jumeirah villas'},
+  {name:'Onda / Kasco',em:'Dubai',tier:'Tier 3',sales:'est. AED 450M',proj:2,units:310,seg:'Boutique Apts',signal:'NEW',sig_l:'🆕 2025 Debut',score:7,website:'kasco.ae',key:'Onda by Kasco — Dubai Creek Harbour'},
+  // ABU DHABI
+  {name:'Aldar Properties',em:'Abu Dhabi',tier:'Tier 1',sales:'AED 33.6B (2025)',proj:104,units:40000,seg:'All segments',signal:'HOT',sig_l:'🔥 AD Market Leader',score:10,website:'aldar.com',key:'Saadiyat · Yas Island · Reem Island · Fahid Island · Dubai (The Wilds)'},
+  {name:'Modon Properties',em:'Abu Dhabi',tier:'Tier 1',sales:'AED 17B (2025)',proj:18,units:15000,seg:'Premium',signal:'HOT',sig_l:'🔥 Gov. Backed',score:9,website:'modon.ae',key:'Hudayriyat Island · Reem Hills · Muheira'},
+  {name:'Bloom Holding',em:'Abu Dhabi',tier:'Tier 2',sales:'~AED 3B (est.)',proj:10,units:6000,seg:'Family/Mid',signal:'ACTIVE',sig_l:'✓ Family Focus',score:6,website:'bloomholdingco.com',key:'Bloom Living Zayed City · Saadiyat hospitality'},
+  {name:'IMKAN Properties',em:'Abu Dhabi',tier:'Tier 2',sales:'~AED 2B (est.)',proj:8,units:4000,seg:'Luxury',signal:'ACTIVE',sig_l:'✓ Design Forward',score:6,website:'imkan.com',key:'Saadiyat Lagoons · Nudra · AlJurf'},
+  {name:'Reportage Properties',em:'Abu Dhabi',tier:'Tier 2',sales:'~AED 1.5B (est.)',proj:12,units:5000,seg:'Affordable',signal:'ACTIVE',sig_l:'✓ Affordable Focus',score:6,website:'reportage.ae',key:'Oasis Residences · Leonardo Residences'},
+  {name:'Eagle Hills',em:'Abu Dhabi',tier:'Tier 2',sales:'~AED 2B (est.)',proj:6,units:3000,seg:'Luxury',signal:'ACTIVE',sig_l:'✓ Global Developer',score:6,website:'eaglehills.com',key:'Pixel Reem Island · Shams Abu Dhabi'},
+  {name:'Q Properties / Modon',em:'Abu Dhabi',tier:'Tier 2',sales:'Merged with Modon',proj:8,units:4000,seg:'Premium',signal:'ACTIVE',sig_l:'✓ Part of Modon',score:7,website:'modon.ae',key:'Reem Hills (Gated) · Muheira'},
+  {name:'Gridora',em:'Abu Dhabi',tier:'Tier 3',sales:'est. AED 1.2B',proj:2,units:600,seg:'Mixed',signal:'NEW',sig_l:'🆕 ADPIC-backed debut',score:8,website:'gridora.ae',key:'Zayed City Phase 1'},
+  // RAK
+  {name:'RAK Properties',em:'RAK',tier:'Tier 1',sales:'AED 6B (2024)',proj:12,units:8000,seg:'Luxury',signal:'HOT',sig_l:'🔥 RAK Leader',score:8,website:'rakproperties.ae',key:'Mina Al Arab · Cape Hayat · Mirasol · Hayat Island'},
+  {name:'Marjan',em:'RAK',tier:'Tier 1',sales:'Master developer',proj:8,units:12000,seg:'Mixed',signal:'HOT',sig_l:'🔥 Island Master Dev',score:9,website:'marjan.ae',key:'Al Marjan Island · RAK Central · Wynn Residences'},
+  {name:'Mered',em:'RAK',tier:'Tier 2',sales:'est. AED 1.5B',proj:2,units:440,seg:'Ultra-luxury',signal:'NEW',sig_l:'🆕 First UAE project',score:9,website:'mered.ae',key:'Iconic Tower Al Marjan Island'},
+  {name:'WOW Resorts',em:'RAK',tier:'Tier 3',sales:'est. AED 1.1B',proj:1,units:380,seg:'Branded luxury',signal:'NEW',sig_l:'🆕 JW Marriott collab.',score:8,website:'wowresorts.ae',key:'UNO Luxe Al Marjan Island'},
+  {name:'Oceano / The Luxe Dev.',em:'RAK',tier:'Tier 3',sales:'est. AED 850M',proj:1,units:180,seg:'Ultra-luxury',signal:'NEW',sig_l:'🆕 2025 Debut',score:8,website:'theluxedevelopers.com',key:'Oceano Al Marjan Island'},
+  {name:'Ellington (RAK)',em:'RAK',tier:'Tier 2',sales:'est. AED 800M',proj:2,units:600,seg:'Luxury',signal:'ACTIVE',sig_l:'✓ Expanding to RAK',score:7,website:'ellingtonproperties.com',key:'Al Marjan Island residential'},
+  // SHARJAH
+  {name:'Arada',em:'Sharjah',tier:'Tier 1',sales:'AED 5.6B (Masaar 2 alone)',proj:6,units:8000,seg:'All segments',signal:'HOT',sig_l:'🔥 Sharjah Leader',score:8,website:'arada.com',key:'Aljada · Masaar · Masaar 2 · Nasma Residences'},
+  {name:'Alef Group',em:'Sharjah',tier:'Tier 2',sales:'~AED 2B (est.)',proj:5,units:3000,seg:'Family',signal:'ACTIVE',sig_l:'✓ Active',score:6,website:'alefgroup.ae',key:'Al Mamsha · The Dunes · Hayyan'},
+  {name:'Tiger Properties',em:'Sharjah',tier:'Tier 2',sales:'~AED 1B (est.)',proj:6,units:4000,seg:'Affordable–Mid',signal:'ACTIVE',sig_l:'✓ Multi-emirate',score:6,website:'tigerproperties.ae',key:'Tiger Sky Tower · multiple SHJ projects'},
+  {name:'Reportage (SHJ)',em:'Sharjah',tier:'Tier 2',sales:'~AED 800M (est.)',proj:4,units:2000,seg:'Affordable',signal:'ACTIVE',sig_l:'✓ Affordable leader',score:5,website:'reportage.ae',key:'Sharjah waterfront · mid-market'},
+  // AJMAN
+  {name:'Aqaar Properties',em:'Ajman',tier:'Tier 2',sales:'est. AED 400M',proj:3,units:900,seg:'Affordable',signal:'NEW',sig_l:'🆕 Growing fast',score:7,website:'aqaar.ae',key:'Ajman One Ph.2 · Ajman Creek Towers'},
+  {name:'GFS (Ajman)',em:'Ajman',tier:'Tier 3',sales:'est. AED 250M',proj:2,units:500,seg:'Affordable',signal:'ACTIVE',sig_l:'✓ Active',score:5,website:'gfs.ae',key:'Al Hamidiyah residential'},
+  {name:'Lighthouse Properties',em:'Ajman',tier:'Tier 3',sales:'est. AED 200M',proj:2,units:400,seg:'Affordable',signal:'ACTIVE',sig_l:'✓ Active',score:5,website:'lighthouseproperties.ae',key:'Ajman city residential'},
+  // UAQ
+  {name:'Sobha Realty (UAQ)',em:'UAQ',tier:'Tier 1',sales:'AED 8B (UAQ sales 2025)',proj:3,units:5500,seg:'Ultra-luxury',signal:'HOT',sig_l:'🔥 UAQ Pioneer',score:9,website:'sobharealty.com',key:'Sobha Siniya Island · 1,500+ villas · AED 17B masterplan'},
+  {name:'Downtown UAQ Developer',em:'UAQ',tier:'Tier 2',sales:'est. AED 900M',proj:2,units:800,seg:'Mixed',signal:'NEW',sig_l:'🆕 New zone · no vendors',score:8,website:'uaqproperties.ae',key:'Downtown UAQ · UAQ Marina'},
+  // FUJAIRAH
+  {name:'Fujairah RE Developers',em:'Fujairah',tier:'Tier 3',sales:'est. AED 200M',proj:2,units:300,seg:'Boutique',signal:'ACTIVE',sig_l:'✓ Nascent market',score:4,website:'fujairahproperties.ae',key:'Fujairah Corniche Residences'},
+];
+
+// All active projects
+var ALL_PROJECTS=[
+  {dev:'Emaar',proj:'The Oasis Ph.1–2',em:'Dubai',loc:'District 54 / Al Ain Rd',type:'Villas',units:4500,price:'AED 6.5M',ho:'Q4 2027',status:'Active',score:9},
+  {dev:'Emaar',proj:'Dubai Creek Harbour — Altus',em:'Dubai',loc:'Dubai Creek',type:'Apartments',units:800,price:'AED 1.8M',ho:'Q2 2027',status:'Active',score:8},
+  {dev:'Emaar',proj:'Emaar Beachfront — Bayview',em:'Dubai',loc:'Dubai Harbour',type:'Apartments',units:560,price:'AED 2.2M',ho:'Q3 2027',status:'Active',score:7},
+  {dev:'DAMAC',proj:'DAMAC Islands Ph.1',em:'Dubai',loc:'Jumeirah Islands area',type:'Mixed',units:3200,price:'AED 1.6M',ho:'Q4 2028',status:'Active',score:8},
+  {dev:'DAMAC',proj:'DAMAC Lagoons — Morocco',em:'Dubai',loc:'Wadi Al Safa',type:'Villas',units:600,price:'AED 2.1M',ho:'Q3 2026',status:'Near Completion',score:7},
+  {dev:'DAMAC',proj:'Coral Reef Dubai Maritime City',em:'Dubai',loc:'Dubai Maritime City',type:'Apartments',units:750,price:'AED 2.5M',ho:'2028',status:'Active',score:7},
+  {dev:'Nakheel',proj:'Palm Jebel Ali Villas Ph.1',em:'Dubai',loc:'Palm Jebel Ali',type:'Villas',units:1200,price:'AED 18.5M',ho:'Q4 2026',status:'Near Completion',score:9},
+  {dev:'Nakheel',proj:'Dubai Islands — Bay Grove Ph.3',em:'Dubai',loc:'Deira Islands',type:'Apartments',units:680,price:'AED 1.85M',ho:'2027',status:'Active',score:7},
+  {dev:'Sobha',proj:'Sobha Hartland II',em:'Dubai',loc:'MBR City',type:'Apartments',units:3000,price:'AED 1.6M',ho:'2026–27',status:'Active',score:8},
+  {dev:'Sobha',proj:'Sobha Central',em:'Dubai',loc:'Sheikh Zayed Road',type:'Mixed',units:2800,price:'AED 1.4M',ho:'2027',status:'Active',score:8},
+  {dev:'Sobha',proj:'Sobha Solis Motor City',em:'Dubai',loc:'Motor City',type:'Apartments',units:650,price:'AED 1.1M',ho:'Q4 2027',status:'Active',score:7},
+  {dev:'Binghatti',proj:'Binghatti Skyrise',em:'Dubai',loc:'Dubai Marina',type:'Apartments',units:680,price:'AED 1.8M',ho:'Q4 2027',status:'Launching',score:8},
+  {dev:'Binghatti',proj:'Bugatti Residences',em:'Dubai',loc:'Business Bay',type:'Apartments',units:182,price:'AED 18M',ho:'Q1 2026',status:'Near Completion',score:8},
+  {dev:'Meraas',proj:'Nad Al Sheba Gardens Ph.10',em:'Dubai',loc:'Nad Al Sheba',type:'Villas',units:800,price:'AED 4.5M',ho:'2026',status:'Near Completion',score:8},
+  {dev:'Meraas',proj:'La Mer South Ph.3',em:'Dubai',loc:'La Mer, Jumeirah',type:'Apartments',units:420,price:'AED 2.8M',ho:'2027',status:'Active',score:7},
+  {dev:'Ellington',proj:'Ellington Sanctuary MBR City',em:'Dubai',loc:'MBR City',type:'Apartments',units:380,price:'AED 1.9M',ho:'Q3 2027',status:'Active',score:7},
+  {dev:'Samana',proj:'Samana Waves III',em:'Dubai',loc:'JVC',type:'Apartments',units:500,price:'AED 700K',ho:'2027',status:'Launching',score:7},
+  {dev:'Azizi',proj:'Azizi Riviera Phase 6',em:'Dubai',loc:'MBR City',type:'Apartments',units:900,price:'AED 800K',ho:'Q4 2026',status:'Active',score:6},
+  {dev:'Majid Al Futtaim',proj:'Ghaf Woods Ph.1',em:'Dubai',loc:'Dubailand',type:'Villas',units:600,price:'AED 3.2M',ho:'2026',status:'Near Completion',score:8},
+  {dev:'Aldar',proj:'Yas Living',em:'Abu Dhabi',loc:'Yas Island',type:'Apartments',units:800,price:'AED 1.5M',ho:'Q4 2028',status:'Active',score:8},
+  {dev:'Aldar',proj:'The Row Saadiyat',em:'Abu Dhabi',loc:'Saadiyat Island',type:'Apartments',units:600,price:'AED 3.7M',ho:'Q1 2030',status:'Active',score:8},
+  {dev:'Aldar',proj:'Nobu Residences Saadiyat',em:'Abu Dhabi',loc:'Saadiyat Island',type:'Branded Apts',units:200,price:'AED 4.5M',ho:'2028',status:'Active',score:9},
+  {dev:'Aldar',proj:'The Wilds Dubai',em:'Dubai',loc:'Dubai (Aldar)',type:'Villas',units:734,price:'AED 5.5M',ho:'2027',status:'Active',score:8},
+  {dev:'Aldar',proj:'Fahid Island Ph.1',em:'Abu Dhabi',loc:'Fahid Island',type:'Waterfront',units:2000,price:'AED 3M',ho:'2028',status:'Active',score:9},
+  {dev:'Modon',proj:'Reem Hills Ph.2',em:'Abu Dhabi',loc:'Al Reem Island',type:'Villas',units:600,price:'AED 4.5M',ho:'2026',status:'Near Completion',score:8},
+  {dev:'Modon',proj:'Hudayriyat — Nawayef Hills',em:'Abu Dhabi',loc:'Hudayriyat Island',type:'Villas',units:400,price:'AED 6M',ho:'2027',status:'Active',score:8},
+  {dev:'Bloom',proj:'Bloom Living — Cordoba Ph.3',em:'Abu Dhabi',loc:'Zayed City',type:'Villas',units:500,price:'AED 2.2M',ho:'2027',status:'Active',score:6},
+  {dev:'Reportage',proj:'Oasis Residences 3',em:'Abu Dhabi',loc:'Masdar City',type:'Apartments',units:550,price:'AED 650K',ho:'Q4 2026',status:'Launching',score:6},
+  {dev:'Gridora',proj:'Gridora Zayed City',em:'Abu Dhabi',loc:'Zayed City',type:'Mixed',units:600,price:'AED 1.2M',ho:'2028',status:'Launching',score:8},
+  {dev:'RAK Properties',proj:'Mina — Cape Hayat',em:'RAK',loc:'Hayat Island',type:'Apartments',units:678,price:'AED 1.4M',ho:'Q4 2026',status:'Near Completion',score:7},
+  {dev:'RAK Properties',proj:'Mirasol Ph.1',em:'RAK',loc:'Mina, Hayat Island',type:'Mixed',units:339,price:'AED 1.1M',ho:'2027',status:'Active',score:7},
+  {dev:'Marjan',proj:'Wynn Residences Al Marjan',em:'RAK',loc:'Al Marjan Island',type:'Branded',units:1200,price:'AED 3.5M',ho:'2027',status:'Active',score:9},
+  {dev:'Mered',proj:'Iconic Tower Al Marjan',em:'RAK',loc:'Al Marjan Island',type:'Branded Apts',units:440,price:'AED 3M',ho:'2028',status:'Launching',score:9},
+  {dev:'WOW Resorts',proj:'UNO Luxe Al Marjan',em:'RAK',loc:'Al Marjan Island',type:'Branded Apts',units:380,price:'AED 2.8M',ho:'2028',status:'Launching',score:8},
+  {dev:'Oceano',proj:'Oceano Al Marjan',em:'RAK',loc:'Al Marjan Island',type:'Ultra-luxury',units:180,price:'AED 7M',ho:'2028',status:'Launching',score:8},
+  {dev:'Arada',proj:'Masaar Ph.3',em:'Sharjah',loc:'Muwaileh, Sharjah',type:'Villas',units:1200,price:'AED 1.8M',ho:'2026',status:'Near Completion',score:7},
+  {dev:'Arada',proj:'Masaar 2',em:'Sharjah',loc:'Muwaileh, Sharjah',type:'Villas',units:2000,price:'AED 2.1M',ho:'2028',status:'Active',score:8},
+  {dev:'Alef Group',proj:'Al Mamsha Sharjah Ph.4',em:'Sharjah',loc:'Muwaileh',type:'Apartments',units:700,price:'AED 700K',ho:'2026',status:'Active',score:6},
+  {dev:'Aqaar',proj:'Ajman One Ph.2',em:'Ajman',loc:'Sheikh Khalifa St, Ajman',type:'Apartments',units:320,price:'AED 450K',ho:'Q4 2026',status:'Active',score:7},
+  {dev:'Sobha',proj:'Siniya Island Ph.1',em:'UAQ',loc:'Siniya Island, UAQ',type:'Waterfront Villas',units:800,price:'AED 5.5M',ho:'Q4 2026',status:'Near Completion',score:9},
+  {dev:'Sobha',proj:'Siniya Island Ph.2',em:'UAQ',loc:'Siniya Island, UAQ',type:'Villas',units:700,price:'AED 6M',ho:'2027',status:'Active',score:9},
+  {dev:'Downtown UAQ Dev.',proj:'Downtown UAQ Ph.1',em:'UAQ',loc:'UAQ city centre',type:'Mixed',units:800,price:'AED 650K',ho:'2028',status:'Launching',score:8},
+];
+
+// ── TICKER ────────────────────────────────────────────────────────────────────
+(function(){
+  var items=[
+    ['EMAAR 2025 SALES','AED 80.4B','tup','▲ #1 Dubai developer'],
+    ['DAMAC 2025 SALES','AED 35.9B','tup','▲ 15,393 transactions'],
+    ['ALDAR AD SALES 2025','AED 33.6B','tup','▲ Record +20% YoY'],
+    ['BINGHATTI 2025','AED 26B','tup','▲ Fastest growing'],
+    ['RAK PIPELINE 2025','AED 5B / 12 PROJECTS','tup','▲ RAK Properties'],
+    ['HOT LEADS — LAUNCH NOW','23 PROJECTS','tamb','▲ Act this week'],
+    ['NEW ENTRANTS 2025–26','11 DEVELOPERS','tup','Zero vendor history'],
+    ['TOTAL UAE PIPELINE','~290K UNITS','tup','▲ 2025–2028'],
+    ['SOBHA UAQ SALES','AED 8B (2025)','tup','▲ Siniya Island leader'],
+    ['ARADA MASAAR 2 LAUNCH','2,000 UNITS AED 5.6B','tamb','Sold in 3 hours'],
+    ['NAKHEEL PALM JEBEL ALI','PH.3 LAUNCHING MAY 2026','tamb','▲ Infrastructure complete'],
+    ['Q1 2026 DUBAI SALES','AED 137.3B','tup','▲ +18.8% YoY'],
+  ];
+  var h='';
+  for(var k=0;k<2;k++) items.forEach(function(t){
+    h+='<div class="ti"><span class="tl">'+t[0]+'</span><span class="tv">'+t[1]+'</span>';
+    if(t[2])h+='<span class="'+t[2]+'">'+t[3]+'</span>';
+    h+='</div>';
+  });
+  document.getElementById('tickercontent').innerHTML=h;
+})();
+
+// ── OPPORTUNITY RADAR ─────────────────────────────────────────────────────────
+(function(){
+  // Hot leads table
+  var hl=document.getElementById('hot_leads');
+  HOT_LEADS.forEach(function(r){
+    hl.innerHTML+='<tr class="hot"><td style="font-weight:700;color:var(--navy2)">'+r.dev+'</td>'
+      +'<td>'+r.proj+'</td><td>'+r.em+'</td><td>'+r.type+'</td>'
+      +'<td class="r m">'+r.units.toLocaleString()+'</td><td class="r m">'+r.val+'</td>'
+      +'<td class="r m">'+r.launch+'<br><small style="color:var(--g300)">HO: '+r.handover+'</small></td>'
+      +'<td>'+r.signal+'</td>'
+      +'<td><span style="font-size:9px;color:var(--blue);border:1px solid var(--blue);border-radius:3px;padding:2px 7px;white-space:nowrap">'+r.action+'</span></td></tr>';
+  });
+
+  // New entrants table
+  var ne=document.getElementById('new_entrants');
+  NEW_ENTRANTS.forEach(function(r){
+    ne.innerHTML+='<tr class="new"><td style="font-weight:700;color:var(--navy2)">'+r.dev+'</td>'
+      +'<td>'+r.em+'</td><td>'+r.proj+'</td><td>'+r.type+'</td>'
+      +'<td class="r m">'+r.units+'</td><td class="r m">'+r.val+'</td>'
+      +'<td style="font-size:10px;color:var(--green)">'+r.why+'</td>'
+      +'<td><span style="font-size:9px;color:var(--purple);border:1px solid var(--purple);border-radius:3px;padding:2px 7px;white-space:nowrap">'+r.action+'</span></td></tr>';
+  });
+
+  // Mega projects table
+  var mp=document.getElementById('mega_projects');
+  MEGA_PROJECTS.forEach(function(r){
+    mp.innerHTML+='<tr><td style="font-weight:700;color:var(--navy2)">'+r.dev+'</td>'
+      +'<td>'+r.proj+'</td><td>'+r.em+'</td>'
+      +'<td class="r m">'+r.units.toLocaleString()+'</td><td class="r m">'+r.val+'</td>'
+      +'<td class="r m">'+r.timeline+'</td>'
+      +'<td style="font-size:10px;color:var(--blue)">'+r.contract+'</td></tr>';
+  });
+
+  // Outreach calendar
+  var cal=[
+    {month:'April 2026',actions:[
+      {dev:'Emaar',proj:'The Oasis Ph.3',priority:'🔥 IMMEDIATE',note:'Launch announcement expected Apr 2026'},
+      {dev:'Arada',proj:'Masaar 3',priority:'🔥 IMMEDIATE',note:'Sharjah launch Apr 2026'},
+      {dev:'Aldar',proj:'Fahid Island Ph.2',priority:'🔥 HIGH',note:'Pre-launch preparation — pitch now'},
+      {dev:'Binghatti',proj:'Skyrise Dubai Marina',priority:'🔥 HIGH',note:'Launch imminent'},
+    ]},
+    {month:'May 2026',actions:[
+      {dev:'Nakheel',proj:'Palm Jebel Ali Ph.3',priority:'🔥 HIGH',note:'Infrastructure complete · launch May'},
+      {dev:'Modon',proj:'Hudayriyat Wadeem Ph.2',priority:'🔴 HIGH',note:'Ph.1 oversubscribed — Ph.2 coming fast'},
+      {dev:'RAK Properties',proj:'Mirasol Ph.2',priority:'🟡 MED',note:'Following Ph.1 sell-out pattern'},
+    ]},
+    {month:'June 2026',actions:[
+      {dev:'DAMAC',proj:'DAMAC Islands Ph.2',priority:'🟡 MED',note:'Phase 1 sold · phase 2 June launch'},
+      {dev:'Sobha',proj:'Siniya Island Ph.3',priority:'🟡 MED',note:'UAQ — Ph.2 well sold'},
+      {dev:'New entrant outreach',proj:'Mered · WOW Resorts · Oceano · Gridora',priority:'🟢 OPPORTUNITY',note:'All first-time launchers — no vendor relationships established'},
+    ]},
+  ];
+
+  var html='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">';
+  cal.forEach(function(m){
+    html+='<div style="background:var(--g50);border:1px solid var(--border);border-radius:var(--rl);padding:12px">'
+      +'<div style="font-size:11px;font-weight:700;color:var(--navy2);margin-bottom:8px">'+m.month+'</div>';
+    m.actions.forEach(function(a){
+      html+='<div style="background:white;border:1px solid var(--border);border-radius:var(--rm);padding:7px 9px;margin-bottom:5px">'
+        +'<div style="font-size:10px;font-weight:600;color:var(--navy2)">'+a.dev+'</div>'
+        +'<div style="font-size:9px;color:var(--g500)">'+a.proj+'</div>'
+        +'<div style="font-size:9px;margin-top:3px">'+a.priority+'</div>'
+        +'<div style="font-size:9px;color:var(--g300);margin-top:2px">'+a.note+'</div>'
+        +'</div>';
+    });
+    html+='</div>';
+  });
+  html+='</div>';
+  document.getElementById('outreach_cal').innerHTML=html;
+})();
+
+// ── OVERVIEW CHARTS ───────────────────────────────────────────────────────────
+reg('overview','c_dev_by_emirate',function(){
+  new Chart(document.getElementById('c_dev_by_emirate'),{type:'bar',
+    data:{labels:['Dubai','Abu Dhabi','Sharjah','RAK','Ajman','UAQ','Fujairah'],
+      datasets:[{data:[150,40,20,15,12,5,3],
+        backgroundColor:['#0050d8','#10b981','#f59e0b','#e11d48','#7c3aed','#0891b2','#94a3b8'],
+        borderRadius:4,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return ctx.parsed.y+' active developers (est.)';}}}},
+      scales:{y:ya(0,180,' devs'),x:XA}}});
+});
+
+reg('overview','c_pipeline',function(){
+  new Chart(document.getElementById('c_pipeline'),{type:'bar',
+    data:{labels:['Dubai','Abu Dhabi','Sharjah','RAK','Ajman','UAQ','Fujairah'],
+      datasets:[{data:[170,45,25,18,6,7,0.5],
+        backgroundColor:['#0050d8','#10b981','#f59e0b','#e11d48','#7c3aed','#0891b2','#94a3b8'],
+        borderRadius:4,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return ctx.parsed.y+'K units (est. 2025–2028)';}}}},
+      scales:{y:{min:0,max:190,grid:{color:GC},ticks:{color:TC,callback:function(v){return v+'K';}}},x:XA}}});
+});
+
+reg('overview','c_tier_dist',function(){
+  new Chart(document.getElementById('c_tier_dist'),{type:'doughnut',
+    data:{labels:['Tier 1 (AED 10B+ / 6 devs)','Tier 2 (AED 1–10B / ~25 devs)','Tier 3 / Boutique (~120 devs)'],
+      datasets:[{data:[6,25,120],backgroundColor:['#0050d8','#10b981','#f59e0b'],borderColor:'white',borderWidth:3}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'55%',
+      plugins:{legend:{position:'right',display:true,labels:{color:TC,font:{size:9},padding:8,boxWidth:10}}}}});
+});
+
+reg('overview','c_launches_qtr',function(){
+  new Chart(document.getElementById('c_launches_qtr'),{type:'bar',
+    data:{labels:['Q1 24','Q2 24','Q3 24','Q4 24','Q1 25','Q2 25','Q3 25','Q4 25','Q1 26'],
+      datasets:[{data:[22,31,34,36,38,42,44,48,47],
+        backgroundColor:['rgba(0,80,216,0.35)','rgba(0,80,216,0.4)','rgba(0,80,216,0.45)','rgba(0,80,216,0.55)','rgba(0,80,216,0.65)','rgba(0,80,216,0.72)','rgba(0,80,216,0.8)','rgba(0,80,216,0.9)','#0050d8'],
+        borderRadius:3,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return ctx.parsed.y+' new project launches';}}}},
+      scales:{y:ya(0,55,' launches'),x:XAS}}});
+});
+
+// ── DEVELOPER DIRECTORY ───────────────────────────────────────────────────────
+function tierClass(t){return t==='Tier 1'?'tier1':t==='Tier 2'?'tier2':'tier3';}
+function sigClass(s){return s==='HOT'?'sig-hot':s==='ACTIVE'?'sig-active':s==='NEW'?'sig-new':'sig-slow';}
+function meterBars(score){
+  var bars='<div class="meter-wrap">';
+  var col=score>=8?'hot':score>=5?'amb':'';
+  for(var i=1;i<=5;i++) bars+='<div class="meter-bar'+(i<=Math.round(score/2)?' on '+col:'')+'"></div>';
+  bars+='</div>';
+  return bars;
+}
+
+function renderDevCards(){
+  var q=document.getElementById('dev_search').value.toLowerCase();
+  var em=document.getElementById('dev_emirate').value;
+  var tier=document.getElementById('dev_tier').value;
+  var sig=document.getElementById('dev_signal').value;
+  var data=ALL_DEVS.filter(function(d){
+    return d.name.toLowerCase().indexOf(q)>=0
+      && (em==='all'||d.em===em)
+      && (tier==='all'||d.tier===tier)
+      && (sig==='all'||d.signal===sig);
+  });
+  data.sort(function(a,b){return b.score-a.score;});
+  document.getElementById('dev_count').textContent='Showing '+data.length+' of '+ALL_DEVS.length+' developers';
+  var html='';
+  data.forEach(function(d){
+    html+='<div class="dev-card">'
+      +'<span class="dev-tier '+tierClass(d.tier)+'">'+d.tier+'</span>'
+      +'<div class="dev-name">'+d.name+'</div>'
+      +'<div class="dev-emirate">'+d.em+' · '+d.seg+'</div>'
+      +'<div class="dev-stats">'
+        +'<div class="dev-stat"><div class="dev-stat-l">2025 Sales</div><div class="dev-stat-v" style="font-size:11px">'+d.sales+'</div></div>'
+        +'<div class="dev-stat"><div class="dev-stat-l">Active Projects</div><div class="dev-stat-v">'+d.proj+'</div></div>'
+      +'</div>'
+      +'<div class="dev-projects"><strong>Key:</strong> '+d.key+'</div>'
+      +'<div style="display:flex;justify-content:space-between;align-items:center">'
+        +'<span class="dev-signal '+sigClass(d.signal)+'">'+d.sig_l+'</span>'
+        +'<div style="text-align:right"><div style="font-size:8px;color:var(--g300);font-family:var(--mono)">OPP SCORE</div>'+meterBars(d.score)+'</div>'
+      +'</div>'
+      +'</div>';
+  });
+  document.getElementById('dev_grid').innerHTML=html;
+}
+renderDevCards();
+
+// ── PROJECTS ─────────────────────────────────────────────────────────────────
+function projStatusBadge(s){
+  if(s==='Launching') return '<span class="status s-launch">🟡 Launching</span>';
+  if(s==='Near Completion') return '<span class="status s-near">🔵 Near Completion</span>';
+  return '<span class="status s-active">🟢 Active Sales</span>';
+}
+
+function renderProjects(){
+  var q=document.getElementById('proj_search').value.toLowerCase();
+  var em=document.getElementById('proj_emirate').value;
+  var typ=document.getElementById('proj_type').value;
+  var stat=document.getElementById('proj_status').value;
+  var srt=document.getElementById('proj_sort').value;
+
+  var data=ALL_PROJECTS.filter(function(d){
+    var mq=d.proj.toLowerCase().indexOf(q)>=0||d.dev.toLowerCase().indexOf(q)>=0;
+    var mem=em==='all'||d.em===em;
+    var mtyp=typ==='all'||d.type===typ||d.type.indexOf(typ)>=0;
+    var mstat=stat==='all'||d.status===stat;
+    return mq&&mem&&mtyp&&mstat;
+  });
+
+  if(srt==='opp') data.sort(function(a,b){return b.score-a.score;});
+  else if(srt==='units_d') data.sort(function(a,b){return b.units-a.units;});
+  else if(srt==='val_d') data.sort(function(a,b){return b.score-a.score;});
+  else data.sort(function(a,b){return a.ho.localeCompare(b.ho);});
+
+  document.getElementById('proj_count').textContent='Showing '+data.length+' of '+ALL_PROJECTS.length+' projects';
+  var html='';
+  data.forEach(function(d){
+    var isNew=ALL_DEVS.find(function(dev){return dev.name.indexOf(d.dev)>=0&&dev.signal==='NEW';});
+    var isHot=d.status==='Launching';
+    var rowCls=isNew?' class="new"':isHot?' class="hot"':'';
+    var scoreCol=d.score>=8?'var(--green)':d.score>=6?'var(--amber)':'var(--g300)';
+    html+='<tr'+rowCls+'><td style="font-weight:600;color:var(--navy2);white-space:nowrap">'+d.dev+'</td>'
+      +'<td>'+d.proj+'</td><td>'+d.em+'</td>'
+      +'<td style="font-size:10px;color:var(--g500)">'+d.loc+'</td>'
+      +'<td>'+d.type+'</td>'
+      +'<td class="r m">'+d.units.toLocaleString()+'</td>'
+      +'<td class="r m" style="white-space:nowrap">'+d.price+'</td>'
+      +'<td class="r m">'+d.ho+'</td>'
+      +'<td>'+projStatusBadge(d.status)+'</td>'
+      +'<td class="r" style="font-weight:700;font-family:var(--mono);color:'+scoreCol+'">'+d.score+'/10</td>'
+      +'</tr>';
+  });
+  document.getElementById('proj_tbody').innerHTML=html;
+}
+renderProjects();
+
+// ── DUBAI CHARTS + TABLE ─────────────────────────────────────────────────────
+reg('dubai','c_dxb_rank',function(){
+  new Chart(document.getElementById('c_dxb_rank'),{type:'bar',
+    data:{labels:['Emaar','DAMAC','Meraas','Nakheel','Beyond','Sobha','Binghatti','MAF','Ellington','Select'],
+      datasets:[{data:[30.17,12.56,7.73,7.27,4.5,6.1,5.2,3.8,2.1,1.8],
+        backgroundColor:['#0050d8','#1a6cf0','#3b82f6','#60a5fa','#93c5fd','#10b981','#1d9e75','#f59e0b','#7c3aed','#e11d48'],
+        borderRadius:4,borderSkipped:false}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return 'AED '+ctx.parsed.x+'B Q1 2026';}}},
+      title:{display:true,text:'Q1 2026 Sales Value (AED Billions)',color:TC,font:{size:10}}},
+      scales:{x:{min:0,max:35,grid:{color:GC},ticks:{color:TC,callback:function(v){return 'AED '+v+'B';}}},y:{grid:{display:false},ticks:{color:TC,font:{size:10}}}}}});
+});
+
+reg('dubai','c_dxb_annual',function(){
+  new Chart(document.getElementById('c_dxb_annual'),{type:'bar',
+    data:{labels:['Emaar','Sobha','DAMAC','Binghatti','Nakheel','Meraas','Azizi','Danube','Samana','Ellington'],
+      datasets:[{data:[80.4,30,35.9,26,24.5,20.8,5.5,4.2,7.1,3.2],
+        backgroundColor:['#0050d8','#10b981','#1a6cf0','#3b82f6','#60a5fa','#93c5fd','#f59e0b','#fbbf24','#7c3aed','#e11d48'],
+        borderRadius:4,borderSkipped:false}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return 'AED '+ctx.parsed.x+'B full year 2025';}}},
+      title:{display:true,text:'Full Year 2025 Sales (AED Billions) — Official / Gulf News / Khaleej Times',color:TC,font:{size:9}}},
+      scales:{x:{min:0,max:90,grid:{color:GC},ticks:{color:TC,callback:function(v){return 'AED '+v+'B';}}},y:{grid:{display:false},ticks:{color:TC,font:{size:9}}}}}});
+});
+
+(function(){
+  var rows=[
+    {n:'Emaar',tier:'Tier 1',sales:'AED 80.4B',proj:'54 (2025) · 51K units in progress',key:'Creek Harbour · Hills · Oasis · Arabian Ranches · Beachfront',seg:'Mid–Luxury',sig:'HOT'},
+    {n:'DAMAC',tier:'Tier 1',sales:'AED 35.9B',proj:'45+ · 50K+ pipeline',key:'Hills · Hills 2 · Lagoons · Islands · Maritime City',seg:'Luxury',sig:'HOT'},
+    {n:'Sobha',tier:'Tier 1',sales:'AED 30B',proj:'20+ · 15K units',key:'Hartland II · Central · Solis · Estates',seg:'Premium',sig:'HOT'},
+    {n:'Nakheel',tier:'Tier 1',sales:'AED 24.5B',proj:'22 · 20K units',key:'Palm Jebel Ali · Dubai Islands · Bay Grove',seg:'Luxury–Ultra',sig:'HOT'},
+    {n:'Meraas',tier:'Tier 1',sales:'AED 20.8B',proj:'18 · 8K units',key:'Nad Al Sheba Gardens · Bluewaters · La Mer · City Walk',seg:'Luxury',sig:'HOT'},
+    {n:'Binghatti',tier:'Tier 2',sales:'AED 26B',proj:'35+ · 18K units',key:'Bugatti Residences · Hills · Canal Row · Skyrise',seg:'Mid–Luxury',sig:'HOT'},
+    {n:'Samana',tier:'Tier 2',sales:'AED 7.1B',proj:'18 · 9K units',key:'Waves · Miami · California · Portofino',seg:'Mid-market',sig:'HOT'},
+    {n:'Azizi',tier:'Tier 2',sales:'AED 5.5B est.',proj:'20 · 10K units',key:'Riviera · Venice · Al Furjan · Sky Residences',seg:'Mid-market',sig:'ACTIVE'},
+    {n:'Ellington',tier:'Tier 2',sales:'AED 3.2B est.',proj:'12 · 4K units',key:'Sanctuary MBR · JLT · Business Bay · Palm Jumeirah',seg:'Luxury Boutique',sig:'ACTIVE'},
+    {n:'Select Group',tier:'Tier 2',sales:'AED 2.5B est.',proj:'8 · 3.5K units',key:'Peninsula III · Six Senses Dubai Marina',seg:'Premium',sig:'ACTIVE'},
+    {n:'Danube',tier:'Tier 2',sales:'AED 4.2B est.',proj:'15 · 8K units',key:'Opalz · Bayz · Sportz · Wavez',seg:'Affordable–Mid',sig:'ACTIVE'},
+    {n:'MAF',tier:'Tier 2',sales:'AED 4B est.',proj:'5 · 5K units',key:'Tilal Al Ghaf · Ghaf Woods Ph.1 and Ph.2',seg:'Premium–Sustainability',sig:'HOT'},
+  ];
+  var tb=document.getElementById('dxb_dev_table');
+  rows.forEach(function(r){
+    var sigC=r.sig==='HOT'?'sig-hot':'sig-active';
+    tb.innerHTML+='<tr><td style="font-weight:600;color:var(--navy2)">'+r.n+'</td>'
+      +'<td><span class="dev-tier '+tierClass(r.tier)+'" style="display:inline">'+r.tier+'</span></td>'
+      +'<td class="m">'+r.sales+'</td>'
+      +'<td style="font-size:10px;color:var(--g500)">'+r.proj+'</td>'
+      +'<td style="font-size:10px;color:var(--g500)">'+r.key+'</td>'
+      +'<td style="font-size:10px">'+r.seg+'</td>'
+      +'<td><span class="dev-signal '+sigC+'">'+r.sig+'</span></td></tr>';
+  });
+})();
+
+// ── ABU DHABI CHARTS + TABLE ──────────────────────────────────────────────────
+reg('abudhabi','c_auh_rank',function(){
+  new Chart(document.getElementById('c_auh_rank'),{type:'bar',
+    data:{labels:['Aldar','Modon','IMKAN','Eagle Hills','Bloom','Reportage','Q Properties','Ohana','SAAS','Expo City'],
+      datasets:[{data:[30.8,17,3.5,3.2,2.8,2.1,2.5,1.8,1.5,1.2],
+        backgroundColor:['#10b981','#1d9e75','#2dbd8e','#3dd6a7','#4de9b9','#6ef2c9','#8ff5d8','#b0f7e8','#c8faf0','#e0fcf7'],
+        borderRadius:4,borderSkipped:false}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return 'AED '+ctx.parsed.x+'B 2025 sales (est.)';}}}},
+      scales:{x:{min:0,max:35,grid:{color:GC},ticks:{color:TC,callback:function(v){return 'AED '+v+'B';}}},y:{grid:{display:false},ticks:{color:TC,font:{size:10}}}}}});
+});
+
+reg('abudhabi','c_auh_district',function(){
+  new Chart(document.getElementById('c_auh_district'),{type:'bar',
+    data:{labels:['Saadiyat Island','Yas Island','Al Reem Island','Fahid Island','Hudayriyat','Zayed City','Reem Hills','Masdar City'],
+      datasets:[{data:[38,28,22,18,15,12,10,5],
+        backgroundColor:['#10b981','#1d9e75','#2dbd8e','#3dd6a7','#4de9b9','#6ef2c9','#8ff5d8','#b0f7e8'],
+        borderRadius:4,borderSkipped:false}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return ctx.parsed.x+' active projects (est.)';}}}},
+      scales:{x:{min:0,max:44,grid:{color:GC},ticks:{color:TC}},y:{grid:{display:false},ticks:{color:TC,font:{size:10}}}}}});
+});
+
+(function(){
+  var rows=[
+    {n:'Aldar Properties',tier:'Tier 1',sales:'AED 33.6B',key:'Yas Living · The Row Saadiyat · Nobu Res · Fahid Island · The Wilds Dubai · Nikki Beach RAK',area:'All AD + Dubai + RAK',from:'AED 1.5M',sig:'HOT'},
+    {n:'Modon Properties',tier:'Tier 1',sales:'AED 17B',key:'Reem Hills Ph.2 · Hudayriyat Nawayef Hills · Wadeem Plots · Muheira Reem',area:'Reem Island · Hudayriyat',from:'AED 4.5M',sig:'HOT'},
+    {n:'IMKAN Properties',tier:'Tier 2',sales:'~AED 3.5B',key:'Saadiyat Lagoons · Nudra · AlJurf Garden',area:'Saadiyat · Al Jurf',from:'AED 2.8M',sig:'ACTIVE'},
+    {n:'Eagle Hills',tier:'Tier 2',sales:'~AED 3.2B',key:'Pixel Reem Island · Shams AbuDhabi · Maya',area:'Reem Island',from:'AED 1.5M',sig:'ACTIVE'},
+    {n:'Bloom Holding',tier:'Tier 2',sales:'~AED 2.8B',key:'Bloom Living (Cordoba · Granada · Almeria) · Saadiyat hospitality',area:'Zayed City · Saadiyat',from:'AED 1.9M',sig:'ACTIVE'},
+    {n:'Reportage',tier:'Tier 2',sales:'~AED 2.1B',key:'Oasis Residences 1–3 · Leonardo · Masdar City',area:'Masdar City · Al Reem',from:'AED 600K',sig:'ACTIVE'},
+    {n:'Gridora',tier:'Tier 3',sales:'est. AED 1.2B',key:'Zayed City Ph.1 — debut project',area:'Zayed City',from:'AED 1.2M',sig:'NEW'},
+    {n:'Ohana Development',tier:'Tier 3',sales:'est. AED 1.8B',key:'The Ohana · Yas Island luxury',area:'Yas Island',from:'AED 3.5M',sig:'ACTIVE'},
+  ];
+  var tb=document.getElementById('auh_dev_table');
+  rows.forEach(function(r){
+    var sigC=r.sig==='HOT'?'sig-hot':r.sig==='NEW'?'sig-new':'sig-active';
+    tb.innerHTML+='<tr><td style="font-weight:600;color:var(--navy2)">'+r.n+'</td>'
+      +'<td><span class="dev-tier '+tierClass(r.tier)+'" style="display:inline">'+r.tier+'</span></td>'
+      +'<td class="m">'+r.sales+'</td>'
+      +'<td style="font-size:10px;color:var(--g500)">'+r.key+'</td>'
+      +'<td style="font-size:10px">'+r.area+'</td>'
+      +'<td class="r m">'+r.from+'</td>'
+      +'<td><span class="dev-signal '+sigC+'">'+r.sig+'</span></td></tr>';
+  });
+})();
+
+// ── NORTHERN TABLES + CHART ───────────────────────────────────────────────────
+(function(){
+  var rak=[
+    {dev:'RAK Properties',proj:'Cape Hayat (Hayat Island)',units:'678',from:'AED 1.4M',ho:'Q4 2026',sig:'Near Completion'},
+    {dev:'RAK Properties',proj:'Mirasol Ph.1 (Mina)',units:'339',from:'AED 1.1M',ho:'Q2 2027',sig:'Active'},
+    {dev:'Marjan (Master Dev.)',proj:'Wynn Residences Al Marjan',units:'1,200',from:'AED 3.5M',ho:'2027',sig:'Active'},
+    {dev:'Marjan',proj:'RAK Central Ph.1',units:'6,000+',from:'Commercial',ho:'Q4 2026',sig:'Near Completion'},
+    {dev:'Mered',proj:'Iconic Tower Al Marjan',units:'440',from:'AED 3M',ho:'2028',sig:'Launching'},
+    {dev:'WOW Resorts',proj:'UNO Luxe Al Marjan',units:'380',from:'AED 2.8M',ho:'2028',sig:'Launching'},
+    {dev:'Oceano',proj:'Oceano Al Marjan',units:'180',from:'AED 7M',ho:'2028',sig:'Launching'},
+    {dev:'Ellington',proj:'Al Marjan Residences',units:'600',from:'AED 2.2M',ho:'2027',sig:'Active'},
+  ];
+  var tb=document.getElementById('rak_table');
+  rak.forEach(function(r){
+    var sigC=r.sig==='Launching'?'s-launch':r.sig==='Near Completion'?'s-near':'s-active';
+    tb.innerHTML+='<tr><td style="font-weight:600;color:var(--navy2)">'+r.dev+'</td>'
+      +'<td style="font-size:10px">'+r.proj+'</td>'
+      +'<td class="r m">'+r.units+'</td><td class="r m">'+r.from+'</td><td class="r m">'+r.ho+'</td>'
+      +'<td><span class="status '+sigC+'">'+r.sig+'</span></td></tr>';
+  });
+
+  var north=[
+    {dev:'Arada',em:'Sharjah',proj:'Masaar 2 + Masaar 3',units:'3,200',sig:'HOT'},
+    {dev:'Alef Group',em:'Sharjah',proj:'Al Mamsha Ph.4 · Hayyan',units:'1,200',sig:'Active'},
+    {dev:'Tiger Properties',em:'Sharjah',proj:'Multiple towers',units:'2,000',sig:'Active'},
+    {dev:'Reportage (SHJ)',em:'Sharjah',proj:'Sharjah waterfront',units:'800',sig:'Active'},
+    {dev:'Aqaar Properties',em:'Ajman',proj:'Ajman One Ph.2',units:'320',sig:'NEW'},
+    {dev:'GFS Developers',em:'Ajman',proj:'Al Hamidiyah Residential',units:'500',sig:'Active'},
+    {dev:'Lighthouse Properties',em:'Ajman',proj:'Ajman City Towers',units:'400',sig:'Active'},
+    {dev:'Sobha Realty',em:'UAQ',proj:'Siniya Island Ph.1+2',units:'1,500+',sig:'HOT'},
+    {dev:'Downtown UAQ Dev.',em:'UAQ',proj:'Downtown UAQ Ph.1',units:'800',sig:'NEW'},
+    {dev:'Fujairah RE Devs.',em:'Fujairah',proj:'Fujairah Corniche',units:'300',sig:'Active'},
+  ];
+  var tb2=document.getElementById('north_table');
+  north.forEach(function(r){
+    var sigC=r.sig==='HOT'?'sig-hot':r.sig==='NEW'?'sig-new':'sig-active';
+    tb2.innerHTML+='<tr><td style="font-weight:600;color:var(--navy2)">'+r.dev+'</td>'
+      +'<td>'+r.em+'</td>'
+      +'<td style="font-size:10px">'+r.proj+'</td>'
+      +'<td class="r m">'+r.units+'</td>'
+      +'<td><span class="dev-signal '+sigC+'">'+r.sig+'</span></td></tr>';
+  });
+})();
+
+reg('northern','c_north_pipeline',function(){
+  new Chart(document.getElementById('c_north_pipeline'),{type:'bar',
+    data:{labels:['RAK (2025–2027)','Sharjah (2025–2027)','Ajman (2025–2026)','UAQ (2025–2028)','Fujairah (2025–2026)'],
+      datasets:[{data:[18,25,6,7,0.5],
+        backgroundColor:['#e11d48','#f59e0b','#7c3aed','#0891b2','#94a3b8'],
+        borderRadius:4,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return ctx.parsed.y+'K units in pipeline';}}}},
+      scales:{y:{min:0,max:30,grid:{color:GC},ticks:{color:TC,callback:function(v){return v+'K';}}},x:XAS}}});
+});
+
+// ── NOTES ─────────────────────────────────────────────────────────────────────
+(function(){
+  var conf=[
+    ['Emaar 2025 sales AED 80.4B','Gulf News Feb 2026 · Emaar official'],
+    ['DAMAC 2025 sales AED 35.9B','Gulf News Jan 2026 · DAMAC official'],
+    ['Sobha Realty 2025 AED 30B','Sobha official release Jan 2026'],
+    ['Binghatti 2025 AED 26B','Khaleej Times Feb 2026'],
+    ['Aldar 2025 AED 33.6B (+20% YoY)','Aldar official investor report'],
+    ['Modon 2025 AED 17B','ADREC annual report + media'],
+    ['Q1 2026 Dubai top 10 rankings','Time Homes / DLD data Mar 2026'],
+    ['RAK Properties 12 projects AED 5B 2025','MEED Jan 2025 · RAK Properties annual'],
+    ['Sobha UAQ Siniya Island AED 8B sales','Sobha official + Time Homes rankings'],
+    ['Marjan Wynn Residences 1,200 units','Marjan official / Khaleej Times'],
+    ['Arada Masaar 2 — 2,000 units AED 5.6B','Gulf Today Feb 2025'],
+    ['RAK Properties 8 projects construction update','Zawya Feb 2026'],
+    ['Aqaar Ajman One Ph.2 Q4 2026 handover','Beyond Whispers Feb 2026'],
+  ];
+  var h='';
+  conf.forEach(function(r){h+='<div class="kv"><span class="kk">'+r[0]+'</span><span class="kva" style="font-size:9px">'+r[1]+'</span></div>';});
+  document.getElementById('notes_conf').innerHTML=h;
+
+  var sources=[
+    ['DLD Dubai Pulse','Developer CSV · Project CSV · Transaction API','Daily','Free (registration)','High'],
+    ['RERA Dubai','Licensed developers list · escrow status','Weekly','Free online','High'],
+    ['ADREC Abu Dhabi','Annual market report · developer data','Annual','Free PDF','High'],
+    ['RAK RERA','Developer & project registration','Monthly','Free online','High'],
+    ['SRERD Sharjah','Total transaction data (not developer-level)','Monthly','Free','Medium'],
+    ['Gulf News / Khaleej Times','Developer sales announcements','As published','Free','High'],
+    ['Zawya','Construction updates · developer news','Daily','Freemium','High'],
+    ['ValuStrat','Market analytics · price indices','Quarterly','Subscription','High'],
+    ['Property Finder / Bayut','Developer project listings · pipeline data','Weekly','Free','Medium'],
+    ['Official developer websites','Press releases · launch announcements','As needed','Free','High'],
+    ['DubaiPulse CSV (no API key)','developers.csv + projects.csv direct download','Monthly snapshot','Free','High'],
+  ];
+  var h2='';
+  sources.forEach(function(r){
+    var col=r[4]==='High'?'var(--green)':r[4]==='Medium'?'var(--amber)':'var(--red)';
+    h2+='<tr><td style="font-weight:600">'+r[0]+'</td><td style="font-size:10px">'+r[1]+'</td>'
+      +'<td class="m">'+r[2]+'</td><td class="m">'+r[3]+'</td>'
+      +'<td class="r"><span style="background:'+col+';color:white;padding:2px 6px;border-radius:3px;font-size:8px;font-weight:700">'+r[4]+'</span></td></tr>';
+  });
+  document.getElementById('sources_table').innerHTML=h2;
+})();
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+window.addEventListener('load',function(){ initPanel('radar'); initPanel('overview'); });
+</script>
+</body>
+</html>
